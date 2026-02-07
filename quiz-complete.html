@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Development Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap"
+    rel="stylesheet">
+
+  <!-- ==================== CSS STYLES START ==================== -->
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #008080 0%, #FF6F61 100%);
+      --success-color: #10b981;
+      --error-color: #ef4444;
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      --bg-light: #f9fafb;
+      --card-bg: #ffffff;
+      --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      --transition-speed: 0.3s;
+    }
+
+    /* Reset & Base Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-light);
+      min-height: 100vh;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    /* Utility Classes */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Layout */
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    /* Card Styles */
+    .quiz-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: var(--shadow-lg);
+      max-width: 700px;
+      width: 100%;
+      overflow: hidden;
+      animation: slideUp 0.5s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-header {
+      background: var(--primary-gradient);
+      padding: 2rem;
+      text-align: center;
+      color: white;
+    }
+
+    .card-header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    .card-header p {
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+
+    .card-body {
+      padding: 2.5rem;
+    }
+
+    /* Start Screen */
+    .welcome-message {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .welcome-message h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+
+    .welcome-message p {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .icon-container {
+      font-size: 4rem;
+      margin-bottom: 1.5rem;
+      animation: bounce 1s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    /* Button Styles */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 1rem 2rem;
+      font-size: 1.125rem;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all var(--transition-speed) ease;
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn:disabled:hover {
+      transform: none;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      margin-bottom: 2rem;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary-gradient);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* Question Styles */
+    .question-container {
+      margin-bottom: 2rem;
+    }
+
+    .question-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .answers-container {
+      display: grid;
+      gap: 1rem;
+    }
+
+    /* Answer Option Styles */
+    .answer-option {
+      position: relative;
+    }
+
+    .answer-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .answer-label {
+      display: flex;
+      align-items: center;
+      padding: 1.25rem 1.5rem;
+      background: #f9fafb;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all var(--transition-speed) ease;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .answer-label:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+      transform: translateX(4px);
+    }
+
+    .answer-option input[type="radio"]:checked+.answer-label {
+      background: #ede9fe;
+      border-color: #8b5cf6;
+    }
+
+    .answer-label::before {
+      content: '';
+      width: 24px;
+      height: 24px;
+      border: 2px solid #d1d5db;
+      border-radius: 50%;
+      margin-right: 1rem;
+      flex-shrink: 0;
+      transition: all var(--transition-speed) ease;
+    }
+
+    .answer-option input[type="radio"]:checked+.answer-label::before {
+      border-color: #9080b4;
+      background: var(--primary-gradient);
+      box-shadow: inset 0 0 0 4px white;
+    }
+
+    /* Feedback States */
+    .answer-label.correct {
+      background: #d1fae5;
+      border-color: var(--success-color);
+      animation: correctPulse 0.5s ease;
+    }
+
+    .answer-label.correct::before {
+      border-color: var(--success-color);
+      background: var(--success-color);
+      content: '✓';
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .answer-label.incorrect {
+      background: #fee2e2;
+      border-color: var(--error-color);
+      animation: incorrectShake 0.5s ease;
+    }
+
+    .answer-label.incorrect::before {
+      border-color: var(--error-color);
+      background: var(--error-color);
+      content: '✕';
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    @keyframes correctPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.02);
+      }
+    }
+
+    @keyframes incorrectShake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-10px);
+      }
+
+      75% {
+        transform: translateX(10px);
+      }
+    }
+
+    /* Submit Button */
+    .submit-btn {
+      margin-top: 2rem;
+    }
+
+    /* Results Screen */
+    .result-container {
+      text-align: center;
+    }
+
+    .result-icon {
+      font-size: 5rem;
+      margin-bottom: 1.5rem;
+      animation: scaleIn 0.5s ease-out;
+    }
+
+    @keyframes scaleIn {
+      from {
+        transform: scale(0);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .result-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+
+    .result-score {
+      font-size: 4rem;
+      font-weight: 800;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .result-message {
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+    }
+
+    .result-details {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+
+    .result-stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .result-stat:last-child {
+      border-bottom: none;
+    }
+
+    .result-stat-label {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .result-stat-value {
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-primary);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 640px) {
+      .card-header h1 {
+        font-size: 1.5rem;
+      }
+
+      .card-body {
+        padding: 1.5rem;
+      }
+
+      .question-text {
+        font-size: 1.25rem;
+      }
+
+      .result-score {
+        font-size: 3rem;
+      }
+
+      .result-title {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+  <!-- ==================== CSS STYLES END ==================== -->
+</head>
+
+<body>
+  <!-- ==================== HTML STRUCTURE START ==================== -->
+  <main class="container">
+    <article class="quiz-card">
+      <header class="card-header">
+        <h1>💻 Web Development Quiz</h1>
+        <p>Test your knowledge of modern Web Technologies</p>
+      </header>
+
+      <div class="card-body">
+        <!-- Start Screen -->
+        <section id="start-screen" class="start-screen">
+          <div class="welcome-message">
+            <div class="icon-container">🚀</div>
+            <h2>Ready to Test Your Skills?</h2>
+            <p>Challenge yourself with 5 questions about web development</p>
+            <p>Choose the correct answer for each question</p>
+          </div>
+          <button id="start-btn" class="btn btn-primary">Start Quiz</button>
+        </section>
+
+        <!-- Quiz Screen -->
+        <section id="quiz-screen" class="quiz-screen hidden">
+          <div class="progress-container">
+            <div class="progress-info">
+              <span id="question-counter">Question 1 of 5</span>
+              <span id="score-display">Score: 0</span>
+            </div>
+            <div class="progress-bar">
+              <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="question-container">
+            <h2 id="question-text" class="question-text"></h2>
+            <form id="answers-form" class="answers-container">
+              <!-- Answers will be dynamically inserted here -->
+            </form>
+          </div>
+
+          <button id="submit-btn" class="btn btn-primary submit-btn" disabled>Submit Answer</button>
+        </section>
+
+        <!-- Results Screen -->
+        <section id="result-screen" class="result-screen hidden">
+          <div class="result-container">
+            <div id="result-icon" class="result-icon">🎉</div>
+            <h2 class="result-title">Quiz Complete!</h2>
+            <div id="result-score" class="result-score">0/5</div>
+            <p id="result-message" class="result-message"></p>
+
+            <div class="result-details">
+              <div class="result-stat">
+                <span class="result-stat-label">Correct Answers</span>
+                <span id="correct-count" class="result-stat-value">0</span>
+              </div>
+              <div class="result-stat">
+                <span class="result-stat-label">Incorrect Answers</span>
+                <span id="incorrect-count" class="result-stat-value">0</span>
+              </div>
+              <div class="result-stat">
+                <span class="result-stat-label">Accuracy</span>
+                <span id="accuracy" class="result-stat-value">0%</span>
+              </div>
+            </div>
+
+            <button id="restart-btn" class="btn btn-primary">Take Quiz Again</button>
+          </div>
+        </section>
+      </div>
+    </article>
+  </main>
+  <!-- ==================== HTML STRUCTURE END ==================== -->
+
+  <!-- ==================== JAVASCRIPT START ==================== -->
+  <script>
+    // Quiz Data - Array of question objects
+    const quizData = [
+      {
+        question: "What does HTML stand for?",
+        answers: [
+          "Hyper Text Markup Language",
+          "High Tech Modern Language",
+          "Home Tool Markup Language",
+          "Hyperlinks and Text Markup Language"
+        ],
+        correctAnswer: 0
+      },
+      {
+        question: "Which CSS property is used to create flexible layouts?",
+        answers: [
+          "float",
+          "flexbox",
+          "position",
+          "display: flex"
+        ],
+        correctAnswer: 3
+      },
+      {
+        question: "What method is used to select an element by ID in JavaScript?",
+        answers: [
+          "document.querySelector()",
+          "document.getElementById()",
+          "document.getElement()",
+          "document.selectById()"
+        ],
+        correctAnswer: 1
+      },
+      {
+        question: "Which of the following is a semantic HTML5 element?",
+        answers: [
+          "<div>",
+          "<span>",
+          "<article>",
+          "<container>"
+        ],
+        correctAnswer: 2
+      },
+      {
+        question: "What is the correct way to add an event listener in JavaScript?",
+        answers: [
+          "element.addEventListener('click', function)",
+          "element.onClick = function",
+          "element.on('click', function)",
+          "element.attachEvent('click', function)"
+        ],
+        correctAnswer: 0
+      }
+    ];
+
+    // State Management
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedAnswer = null;
+    let hasAnswered = false;
+
+    // DOM Elements
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+
+    const startBtn = document.getElementById('start-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const restartBtn = document.getElementById('restart-btn');
+
+    const questionCounter = document.getElementById('question-counter');
+    const scoreDisplay = document.getElementById('score-display');
+    const progressFill = document.getElementById('progress-fill');
+    const questionText = document.getElementById('question-text');
+    const answersForm = document.getElementById('answers-form');
+
+    const resultScore = document.getElementById('result-score');
+    const resultMessage = document.getElementById('result-message');
+    const resultIcon = document.getElementById('result-icon');
+    const correctCount = document.getElementById('correct-count');
+    const incorrectCount = document.getElementById('incorrect-count');
+    const accuracy = document.getElementById('accuracy');
+
+    // Event Listeners
+    startBtn.addEventListener('click', startQuiz);
+    submitBtn.addEventListener('click', handleSubmit);
+    restartBtn.addEventListener('click', restartQuiz);
+
+    // Functions
+    function startQuiz() {
+      startScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      // Reset state
+      hasAnswered = false;
+      selectedAnswer = null;
+      submitBtn.disabled = true;
+
+      const currentQuestion = quizData[currentQuestionIndex];
+
+      // Update progress
+      questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+      const progress = ((currentQuestionIndex) / quizData.length) * 100;
+      progressFill.style.width = `${progress}%`;
+
+      // Update question text
+      questionText.textContent = currentQuestion.question;
+
+      // Clear previous answers
+      answersForm.innerHTML = '';
+
+      // Generate answer options using DOM manipulation
+      currentQuestion.answers.forEach((answer, index) => {
+        const answerOption = document.createElement('div');
+        answerOption.className = 'answer-option';
+
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'answer';
+        input.id = `answer-${index}`;
+        input.value = index;
+
+        const label = document.createElement('label');
+        label.className = 'answer-label';
+        label.htmlFor = `answer-${index}`;
+        label.textContent = answer;
+
+        // Add change event to enable submit button
+        input.addEventListener('change', () => {
+          if (!hasAnswered) {
+            selectedAnswer = parseInt(input.value);
+            submitBtn.disabled = false;
+          }
+        });
+
+        answerOption.appendChild(input);
+        answerOption.appendChild(label);
+        answersForm.appendChild(answerOption);
+      });
+    }
+
+    function handleSubmit() {
+      if (hasAnswered || selectedAnswer === null) return;
+
+      hasAnswered = true;
+      submitBtn.disabled = true;
+
+      const currentQuestion = quizData[currentQuestionIndex];
+      const isCorrect = selectedAnswer === currentQuestion.correctAnswer;
+
+      // Update score
+      if (isCorrect) {
+        score++;
+        scoreDisplay.textContent = `Score: ${score}`;
+      }
+
+      // Show visual feedback
+      const labels = answersForm.querySelectorAll('.answer-label');
+      labels.forEach((label, index) => {
+        const input = label.previousElementSibling;
+
+        if (index === currentQuestion.correctAnswer) {
+          label.classList.add('correct');
+        } else if (index === selectedAnswer && !isCorrect) {
+          label.classList.add('incorrect');
+        }
+
+        // Disable all inputs
+        input.disabled = true;
+        label.style.cursor = 'not-allowed';
+      });
+
+      // Move to next question or show results after delay
+      setTimeout(() => {
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < quizData.length) {
+          loadQuestion();
+        } else {
+          showResults();
+        }
+      }, 1500);
+    }
+
+    function showResults() {
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      // Calculate stats
+      const totalQuestions = quizData.length;
+      const incorrect = totalQuestions - score;
+      const accuracyPercent = Math.round((score / totalQuestions) * 100);
+
+      // Update result display
+      resultScore.textContent = `${score}/${totalQuestions}`;
+      correctCount.textContent = score;
+      incorrectCount.textContent = incorrect;
+      accuracy.textContent = `${accuracyPercent}%`;
+
+      // Custom message based on score
+      let message = '';
+      let icon = '🎉';
+
+      if (accuracyPercent === 100) {
+        message = 'Perfect score! You\'re a web development master!';
+        icon = '🏆';
+      } else if (accuracyPercent >= 80) {
+        message = 'Excellent work! You really know your stuff!';
+        icon = '⭐';
+      } else if (accuracyPercent >= 60) {
+        message = 'Good job! Keep learning and improving!';
+        icon = '👍';
+      } else if (accuracyPercent >= 40) {
+        message = 'Not bad! There\'s room for improvement.';
+        icon = '📚';
+      } else {
+        message = 'Keep practicing! Every expert was once a beginner.';
+        icon = '💪';
+      }
+
+      resultMessage.textContent = message;
+      resultIcon.textContent = icon;
+
+      // Update progress to 100%
+      progressFill.style.width = '100%';
+    }
+
+    function restartQuiz() {
+      // Reset state
+      currentQuestionIndex = 0;
+      score = 0;
+      selectedAnswer = null;
+      hasAnswered = false;
+
+      // Update score display
+      scoreDisplay.textContent = 'Score: 0';
+
+      // Reset progress
+      progressFill.style.width = '0%';
+
+      // Show quiz screen
+      resultScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+
+      // Load first question
+      loadQuestion();
+    }
+  </script>
+  <!-- ==================== JAVASCRIPT END ==================== -->
+</body>
+
+</html>
